@@ -18,7 +18,7 @@
 인터넷에 공개하지 않고 이 컴퓨터에서만 여는 가장 안전한 방식입니다.
 
 ```bash
-npm run setup    # 로그인 비밀번호, (선택) 토스증권 키 · 노션 토큰을 물어보고 server/.env 를 만들어 줌
+npm run setup    # 로그인 비밀번호, (선택) 토스증권 키 · 팻시크릿 키 · 접속 주소 · 노션 토큰을 물어보고 server/.env 를 만들어 줌
 npm run check    # 넣은 키로 토스증권 · 노션에 실제로 연결해 보고 결과를 알려줌
 npm start        # 서버 켜기 → 브라우저에서 http://localhost:8787
 ```
@@ -110,7 +110,7 @@ cloudflared tunnel --url http://127.0.0.1:8787
 팻시크릿 앱에 적어 둔 식단과 체중을 가져옵니다. 앱에서 쓰던 **기존 계정**을 그대로 연결합니다.
 
 1. [platform.fatsecret.com](https://platform.fatsecret.com/)에서 개발자로 가입합니다 (무료 Basic 등급으로 충분).
-2. 발급된 **OAuth 1.0** 키 두 개를 `.env`에 넣습니다. `Consumer Key` → `FATSECRET_CONSUMER_KEY`, `Shared Secret` → `FATSECRET_CONSUMER_SECRET` (OAuth 2.0용 Client ID/Secret이 아닙니다).
+2. 발급된 **OAuth 1.0** 키 두 개를 `npm run setup`의 3번 질문에 입력합니다(또는 `.env`에 직접). `Consumer Key` → `FATSECRET_CONSUMER_KEY`, `Shared Secret` → `FATSECRET_CONSUMER_SECRET` (OAuth 2.0용 Client ID/Secret이 아닙니다).
 3. 서버를 재시작하고 웹사이트 **나 → 연동 · 설정 → 팻시크릿 계정 연결**을 누릅니다. 팻시크릿 로그인 화면에서 허용하면 돌아옵니다.
 
 연결하면 지난 1년 치를 한 번 가져오고, 이후에는 화면을 열 때 1시간이 지났으면 이번 달과 지난달을 다시 가져옵니다.

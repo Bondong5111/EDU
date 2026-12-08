@@ -83,9 +83,34 @@ if (tossId) {
   } else console.log('   값이 비어 있거나 저장할 수 없는 문자가 있어 건너뜁니다.');
 }
 
-/* ---------- 3. 노션 (선택) ---------- */
+/* ---------- 3. 팻시크릿 (선택) ---------- */
+const hasFs = !!(current.FATSECRET_CONSUMER_KEY && current.FATSECRET_CONSUMER_SECRET);
+console.log(`\n3) 팻시크릿 식단·체중 (선택)${hasFs ? ' — 이미 입력되어 있습니다' : ''}`);
+console.log('   platform.fatsecret.com 개발자 페이지의 OAuth 1.0 키를 넣습니다 (OAuth 2.0 Client ID/Secret 아님).');
+const fsKey = await ask(`   Consumer Key [Enter = ${hasFs ? '그대로' : '건너뛰기'}]: `);
+if (fsKey) {
+  const fsSecret = await ask('   Shared Secret (화면에 보이지 않습니다): ', { secret: true });
+  if (fsSecret && line('FATSECRET_CONSUMER_KEY', fsKey) && line('FATSECRET_CONSUMER_SECRET', fsSecret)) {
+    set('FATSECRET_CONSUMER_KEY', fsKey); set('FATSECRET_CONSUMER_SECRET', fsSecret);
+  } else console.log('   값이 비어 있거나 저장할 수 없는 문자가 있어 건너뜁니다.');
+}
+
+/* ---------- 4. 접속 주소 ---------- */
+const curBase = current.BASE_URL || 'http://localhost:8787';
+console.log('\n4) 접속 주소 (BASE_URL)');
+console.log('   이 컴퓨터에서만 쓰면 그대로 두세요. 휴대폰에서 쓰려고 터널·사설망 주소를 만들었다면 그 주소를 넣습니다.');
+console.log('   팻시크릿·구글 연결 후 돌아오는 주소도 이 주소를 씁니다.');
+for (;;) {
+  const base = await ask(`   주소 [Enter = ${curBase}]: `);
+  if (!base) break;
+  if (!/^https?:\/\/[^\s/]+(:\d+)?\/?$/.test(base) || !line('BASE_URL', base.replace(/\/+$/, ''))) { console.log('   http:// 또는 https:// 로 시작하는 주소만 넣어 주세요 (경로 없이). 예: https://life.example.com'); continue; }
+  set('BASE_URL', base.replace(/\/+$/, ''));
+  break;
+}
+
+/* ---------- 5. 노션 (선택) ---------- */
 const hasNotion = !!(current.NOTION_TOKEN && current.NOTION_PAGE);
-console.log(`\n3) 노션 (선택)${hasNotion ? ' — 이미 입력되어 있습니다' : ''}`);
+console.log(`\n5) 노션 (선택)${hasNotion ? ' — 이미 입력되어 있습니다' : ''}`);
 console.log('   기록을 노션 표로 자동 정리합니다. 만드는 방법은 server/README.md 의 "노션 연결 준비"를 보세요.');
 const notionToken = await ask(`   노션 연결 토큰 (ntn_ 으로 시작, 화면에 보이지 않습니다) [Enter = ${hasNotion ? '그대로' : '건너뛰기'}]: `, { secret: true });
 if (notionToken) {
@@ -115,6 +140,10 @@ if (saved.TOSS_CLIENT_ID && saved.TOSS_CLIENT_SECRET) {
     ? `   이 컴퓨터의 공인 IP: ${ip}\n   토스증권 Open API 설정의 "허용 IP" 에 이 주소를 등록한 뒤, 아래 명령으로 연결을 확인하세요.`
     : '   이 컴퓨터의 공인 IP(https://ifconfig.me 에서 확인)를 토스증권 Open API 설정의 "허용 IP" 에 등록한 뒤, 아래 명령으로 연결을 확인하세요.');
   console.log('     npm run check');
+}
+if (saved.FATSECRET_CONSUMER_KEY && saved.FATSECRET_CONSUMER_SECRET) {
+  console.log('\n팻시크릿: 서버를 켠 뒤 사이트의 나 → 연동 · 설정 → "팻시크릿 계정 연결"을 누르세요.');
+  console.log(`   팻시크릿 로그인 후 ${(saved.BASE_URL || 'http://localhost:8787')}/api/fatsecret/callback 으로 돌아오면 연결 완료입니다.`);
 }
 if (saved.NOTION_TOKEN && saved.NOTION_PAGE) console.log('\n노션: 아래 명령으로 연결을 확인하세요 (토스 확인과 함께 나옵니다).\n     npm run check');
 console.log('\n이제 서버를 켜세요:');
