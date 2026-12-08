@@ -12,8 +12,10 @@ const defaultState = () => ({
   profile: defaultProfile(),
   strengths: [],     // {id, title, desc, kind: 'strength'|'grow'}
   sajuNote: '',
-  habits: [],        // {id, name, icon, target(주 n회)}
+  habits: [],        // {id, name, icon, target(주 n회), practice(연습 습관이면 true)}
   habitChecks: {},   // 'YYYY-MM-DD' -> [habitId]
+  pnotes: {},        // 'YYYY-MM-DD|habitId' -> {score(1~5), memo}  연습 습관의 그날 기록
+  pmonths: {},       // 'YYYY-MM|habitId' -> {focus, link, review}  연습 습관의 이번 달 목표·월말 기록
   logs: {},          // 'YYYY-MM-DD' -> {mood, energy, sleep, steps, exercise, weight, kcal, carb, protein, fat, grateful, note}
   goals: [],         // {id, title, area, due, progress, linkHabit, linkTarget, since}
   snapshots: {},     // 'YYYY-MM-DD' -> {v, c, cur}  날짜별 자산 스냅샷
@@ -32,7 +34,7 @@ function mergeState(data) {
   const s = Object.assign(defaultState(), data);
   s.profile = Object.assign(defaultProfile(), data.profile);
   s.settings = Object.assign(defaultState().settings, data.settings);
-  for (const k of ['logs', 'habitChecks', 'prices', 'targets', 'snapshots', 'reviews', 'meta']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  for (const k of ['logs', 'habitChecks', 'pnotes', 'pmonths', 'prices', 'targets', 'snapshots', 'reviews', 'meta']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
   for (const k of ['strengths', 'habits', 'goals', 'events', 'trades', 'watchlist']) if (!Array.isArray(s[k])) s[k] = [];
   return s;
 }
@@ -688,6 +690,7 @@ function render() {
   if (active === 'view-stocks') { renderStocks(); renderAssets(); }
   if (active === 'view-me') renderMe();
   if (!$('#sheet').hidden) renderSheet();
+  if (!$('#psheet').hidden) renderPracticeSheet();
 }
 
 $('#tr-date').value = todayStr();

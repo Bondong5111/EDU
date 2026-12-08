@@ -70,6 +70,7 @@
           <div class="card-head"><h2>일정</h2><button class="link" data-goto="records">달력 보기</button></div>
           <ul id="home-events" class="list tight"></ul>
         </div>
+        <div class="card b-full" id="home-practice" hidden></div>
 
         <div class="b-full row-head">
           <h2>내 지표</h2>
@@ -422,9 +423,11 @@
                 <option value="7">매일</option><option value="6">주 6회</option><option value="5">주 5회</option><option value="4">주 4회</option>
                 <option value="3">주 3회</option><option value="2">주 2회</option><option value="1">주 1회</option>
               </select>
+              <label class="check"><input type="checkbox" id="hb-practice" />연습</label>
               <button class="btn" type="submit">추가</button>
             </form>
             <div class="notice">하루를 놓쳐도 괜찮아요. 연속 일수보다 <strong>주간 목표와 30일 달성률</strong>로 봅니다.</div>
+            <div class="notice"><strong>연습</strong>을 켠 습관(보컬, 테니스 같은 실력 연습)은 홈에 연습 카드가 생겨요. 이번 달 목표 하나, 그날 점수와 한 줄 메모, 월말 녹음·영상을 남기고 지난달과 비교할 수 있어요.</div>
           </div>
         </div>
       </div>
@@ -505,6 +508,7 @@
           <div class="field-label">습관</div>
           <div class="habit-chips" id="ck-habits"></div>
         </div>
+        <div class="field" id="ck-practice" hidden></div>
         <div class="row four">
           <label>수면(시간)<input type="number" data-field="sleep" min="0" max="24" step="0.5" inputmode="decimal" /></label>
           <label>운동(분)<input type="number" data-field="exercise" min="0" step="5" inputmode="numeric" /></label>
@@ -517,6 +521,23 @@
       <div class="sheet-foot">
         <span id="ck-saved" class="muted"></span>
         <button class="btn" data-close-sheet>완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 연습 월별 보기 -->
+  <div id="psheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close-psheet></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="psheet-title">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 id="psheet-title">월별 보기</h2>
+        <button class="icon-btn" data-close-psheet aria-label="닫기"><svg class="ico"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="sheet-body" id="psheet-body"></div>
+      <div class="sheet-foot">
+        <span id="ps-saved" class="muted"></span>
+        <button class="btn" data-close-psheet>완료</button>
       </div>
     </div>
   </div>
@@ -538,6 +559,7 @@
   <script src="js/app.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/practice.js"></script>
   <script src="js/views.js"></script>
   <script src="js/sync.js"></script>
   <script src="js/integrations.js"></script>

@@ -7,12 +7,14 @@
  *   check|2026-11-17|h1   → 1            (습관 체크 한 번)
  *   event|<id>            → {title, …}   (일정 한 건)
  *   snap|2026-11-17       → {v, c, cur}  (그날의 자산 스냅샷)
+ *   pnote|2026-11-17|h1   → {score, memo} (연습 습관의 그날 점수·메모)
+ *   pmonth|2026-11|h1     → {focus, link, review} (연습 습관의 이번 달 목표·월말 기록)
  * 이렇게 쪼개면 바뀐 줄만 주고받을 수 있고, 두 기기가 서로 다른 줄을 고치면 충돌하지 않습니다.
  */
 (function (root) {
   const SEP = '|';
   const LISTS = { strengths: 'strength', habits: 'habit', goals: 'goal', events: 'event', trades: 'trade', watchlist: 'watch' };
-  const MAPS = { prices: 'price', targets: 'target', snapshots: 'snap', reviews: 'review' };
+  const MAPS = { prices: 'price', targets: 'target', snapshots: 'snap', reviews: 'review', pnotes: 'pnote', pmonths: 'pmonth' };
   const FIELDS = { profile: 'profile', settings: 'setting', meta: 'meta' }; // 객체의 필드 하나가 레코드 하나
   const DOCS = { toss: 'toss', sajuNote: 'sajunote' };
   const SORTED = ['strengths', 'habits', 'goals', 'watchlist']; // 만든 순서(id)대로 유지
@@ -88,7 +90,8 @@
     const i = k.indexOf(SEP);
     const kind = i < 0 ? '' : k.slice(0, i), rest = k.slice(i + 1);
     let date = null;
-    if (kind === 'log' || kind === 'check' || kind === 'snap' || kind === 'review') date = rest.slice(0, 10);
+    if (kind === 'log' || kind === 'check' || kind === 'snap' || kind === 'review' || kind === 'pnote') date = rest.slice(0, 10);
+    else if (kind === 'pmonth') date = rest.slice(0, 7) + '-01';
     else if ((kind === 'event' || kind === 'trade') && v && typeof v.date === 'string') date = v.date.slice(0, 10);
     return { kind, date };
   }

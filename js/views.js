@@ -94,6 +94,8 @@ function renderHome() {
       : '<button class="link" data-goto="me" data-pane="plan">습관을 추가하면 여기서 바로 체크할 수 있어요</button>'}
     <button class="btn ghost small" data-checkin>${ico('plus')}수면 · 일기 더 기록</button>`;
 
+  renderPracticeHome();
+
   // 일정
   const upcoming = state.events.filter((e) => e.date > today && e.date <= addDays(today, 7)).sort(sortEvents);
   const list = [...evs.map((e) => eventItem(e, { editable: false })), ...upcoming.slice(0, Math.max(2, 5 - evs.length)).map((e) => eventItem(e, { showDate: true, editable: false }))];
@@ -186,8 +188,9 @@ function renderDay() {
   $('#day-card').innerHTML = `
     <div class="card-head"><h2>${fmtDateFull(d)}</h2>
       ${future ? '' : `<button class="btn ghost small" data-checkin="${d}">${ico(Object.keys(log).length ? 'edit' : 'plus')}${Object.keys(log).length ? '수정' : '기록하기'}</button>`}</div>
-    ${chips.length ? `<div class="chip-row">${chips.join('')}</div>` : future ? '' : '<p class="muted">이 날의 기록이 없어요.</p>'}
+    ${chips.length ? `<div class="chip-row">${chips.join('')}</div>` : future || practiceDayHtml(d) ? '' : '<p class="muted">이 날의 기록이 없어요.</p>'}
     ${state.habits.length && !future ? `<div class="habit-chips">${habitChips(d)}</div>` : ''}
+    ${practiceDayHtml(d)}
     ${log.grateful ? `<div class="journal"><small>감사한 일 · 잘한 일</small><div>${esc(log.grateful)}</div></div>` : ''}
     ${log.note ? `<div class="journal"><small>일기</small><div class="about">${esc(log.note)}</div></div>` : ''}
     ${snap ? `<div class="journal"><small>이 날의 자산</small><div>${money(snap.v)}</div></div>` : ''}
@@ -348,6 +351,7 @@ function renderGoals() {
 function renderHabitDefs() {
   $('#habit-defs').innerHTML = state.habits.length ? state.habits.map((h) => `<li data-hid="${esc(h.id)}">
     <span class="h-ico">${esc(h.icon || '•')}</span><span class="grow">${esc(h.name)}</span>
+    ${practiceToggle(h)}
     <select class="auto hb-target-sel" aria-label="주간 목표">${[7, 6, 5, 4, 3, 2, 1].map((n) => `<option value="${n}" ${(h.target || 7) === n ? 'selected' : ''}>${n === 7 ? '매일' : '주 ' + n + '회'}</option>`).join('')}</select>
     <button class="icon-btn hb-del" title="삭제">${ico('trash')}</button></li>`).join('') : emptyLi('습관을 추가해 보세요 (예: 🏃 아침 러닝)');
 }
@@ -377,7 +381,9 @@ $('#habit-form').addEventListener('submit', (ev) => {
   ev.preventDefault();
   const name = $('#hb-name').value.trim();
   if (!name) return;
-  state.habits.push({ id: uid(), name, icon: $('#hb-icon').value.trim(), target: +$('#hb-target').value || 7 });
+  const h = { id: uid(), name, icon: $('#hb-icon').value.trim(), target: +$('#hb-target').value || 7 };
+  if ($('#hb-practice').checked) h.practice = true;
+  state.habits.push(h);
   save(); ev.target.reset(); render();
 });
 $('#habit-defs').addEventListener('change', (ev) => {
@@ -395,6 +401,7 @@ $('#habit-defs').addEventListener('click', (ev) => {
     if (left.length) state.habitChecks[d] = left; else delete state.habitChecks[d];
   }
   for (const g of state.goals) if (g.linkHabit === id) { g.progress = goalProgress({ ...g, linkHabit: '' }).pct; g.linkHabit = ''; }
+  dropPracticeOf(id);
   save(); render();
 });
 
@@ -426,6 +433,7 @@ function renderSheet(force = false) {
   $('#ck-energy').innerHTML = levelButtons(log.energy);
   $('#ck-habits-wrap').hidden = !state.habits.length;
   $('#ck-habits').innerHTML = habitChips(d);
+  renderPracticeInSheet(d, force);
   document.querySelectorAll('#sheet [data-field]').forEach((el) => { if (force || document.activeElement !== el) el.value = log[el.dataset.field] ?? ''; });
 }
 const markSaved = () => { $('#ck-saved').textContent = '저장됨'; };
